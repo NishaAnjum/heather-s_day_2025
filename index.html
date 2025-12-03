@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Heather Day – Virtual Sweater Postcard</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Kalam:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --paper:#fffdf7;
+      --card:#faf4e6;
+      --accent:#c8a87d;
+      --muted:#d8ceb4;
+      --text:#444;
+    }
+
+    /* page layout */
+    body{
+      margin:0;
+      background:#f3e9d2;
+      font-family:"Times New Roman",serif;
+      font-style:italic;
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      padding:28px 0;
+    }
+    .container{
+      width:95%;
+      max-width:760px;
+      background:var(--card);
+      border-radius:12px;
+      padding:28px;
+      box-shadow:0 6px 22px rgba(0,0,0,0.12);
+      border:1px solid #e0d7bc;
+      box-sizing:border-box;
+      position:relative; /* important for absolute children if needed */
+    }
+
+    /* header area (two thumbnails same size) */
+    .top-row {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .header-wrap {
+      position:relative;
+      width:140px; /* fixed width to match the sketch */
+      height:140px;
+      flex: 0 0 140px;
+    }
+    .header-thumb{
+      width:140px;
+      height:140px;
+      border-radius:12px;
+      object-fit:cover;
+      display:block;
+    }
+    .sketch-thumb {
+      width:140px;
+      height:140px;
+      border-radius:12px;
+      object-fit:cover;
+      display:block;
+      flex: 0 0 140px;
+    }
+
+    /* small play/pause pill over the left header image (top-right corner of that image) */
+    .header-play {
+      position:absolute;
+      right:8px;
+      top:8px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      background:var(--accent);
+      color:#fff;
+      padding:8px 10px;
+      border-radius:20px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(0,0,0,0.12);
+      font-size:13px;
+      user-select:none;
+      z-index:30;
+    }
+    .header-play .dot { width:10px; height:10px; border-radius:50%; background:#ff5a7a; display:inline-block; box-shadow:0 0 6px rgba(255,255,255,0.2); }
+
+    h1{ text-align:center; font-size:1.9rem; margin:6px 0 0; color:#333 }
+    .subtitle{ text-align:center; color:#555; margin-bottom:14px; font-size:0.98rem }
+
+    .postcard{
+      background:var(--paper);
+      border:2px dashed #c4b998;
+      border-radius:10px;
+      padding:18px;
+      margin-top:12px;
+      box-sizing:border-box;
+    }
+    .postcard h2{ text-align:center; font-size:1.6rem; margin-top:0; color:#333 }
+
+    input{
+      width:100%;
+      padding:12px;
+      border-radius:8px;
+      border:1px solid #d2c7ad;
+      background:#fbf7ee;
+      margin-bottom:12px;
+      font-style:italic;
+      box-sizing:border-box;
+    }
+
+    .sweater-grid{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .sweater-thumb{ width:92px; height:92px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid transparent; box-shadow:0 6px 12px rgba(0,0,0,0.04); background:#fff; }
+    .sweater-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .sweater-thumb.selected{ border-color:#7d5a9a; transform:translateY(-4px); box-shadow:0 12px 20px rgba(125,90,154,0.18); }
+
+    .btn-row{ display:flex; gap:10px; margin-top:8px }
+    .btn{ flex:1; padding:12px; border-radius:10px; border:none; background:var(--accent); color:#fff; cursor:pointer; font-style:italic }
+    .btn.secondary{ background:#7d5a9a }
+
+    .canvas-wrap{ margin-top:18px; position:relative; }
+    #certificateCanvas{ display:block; margin:8px auto 0; border-radius:10px; background:var(--paper); border:1px solid var(--muted); width:100%; max-width:640px; }
+
+    .hint{ text-align:center; color:#666; font-size:12px; margin-top:10px }
+
+    /* small responsive tweak so header area stacks nicely on tiny screens */
+    @media (max-width:460px){
+      .top-row{ justify-content:center; gap:10px; flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- audio (controlled by header-play pill) -->
+  <audio id="bgm" loop>
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="container">
+    <div class="top-row">
+      <!-- LEFT header thumbnail (wrapped so the play pill sits on it) -->
+      <div class="header-wrap">
+        <img id="pageHeaderImg" class="header-thumb" src="heather.jpg" alt="Heather header">
+        <div id="headerPlay" class="header-play" title="Play / Pause Heather">
+          <span class="dot" id="headerDot"></span>
+          <span id="headerLabel">Play</span>
+        </div>
+      </div>
+
+      <!-- RIGHT sketch thumbnail: exact same size -->
+      <img id="pageSketchPreview" class="sketch-thumb" src="common.jpg" alt="sketch preview">
+    </div>
+
+    <h1>Nisha’s Journal - December 3rd, 2025</h1>
+    <div class="subtitle">a virtual sweater for my favourite humans 💌🧣</div>
+
+    <div class="postcard">
+      <h2>Make Your Virtual Sweater</h2>
+
+      <input id="fromName" type="text" placeholder="From: Nisha" value="Nisha">
+      <input id="toName" type="text" placeholder="To: (your name)">
+
+      <div style="font-style:italic; margin-bottom:8px">Pick a sweater (click on the one u want)</div>
+      <div class="sweater-grid" id="sweaterGrid">
+        <!-- thumbnails - replace with real files if needed -->
+        <div class="sweater-thumb"><img src="pink.jpg" alt="pink"></div>
+        <div class="sweater-thumb"><img src="drew.jpg" alt="drew"></div>
+        <div class="sweater-thumb"><img src="white.jpg" alt="white"></div>
+        <div class="sweater-thumb"><img src="bee.jpg" alt="bee"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="genBtn" class="btn">Generate Postcard</button>
+        <button id="dlBtn" class="btn secondary">Download PNG</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="certificateCanvas"></canvas>
+    </div>
+
+    <div class="hint">Click the Play pill on the left header to play the song → Enter your name → Select a sweater → Post it to yourself </div>
+  </div>
+
+<script>
+/* HiDPI canvas */
+const VIS_W = 600, VIS_H = 420;
+const DPR = Math.max(window.devicePixelRatio || 1, 1);
+const canvas = document.getElementById('certificateCanvas');
+const ctx = canvas.getContext('2d');
+canvas.style.width = VIS_W + 'px';
+canvas.style.height = VIS_H + 'px';
+canvas.width = Math.round(VIS_W * DPR);
+canvas.height = Math.round(VIS_H * DPR);
+ctx.scale(DPR, DPR);
+
+/* --- preload + crop-to-cover header + sketch --- */
+const pageHeaderEl = document.getElementById('pageHeaderImg');
+const pageHeaderImg = new Image();
+pageHeaderImg.src = pageHeaderEl.src;
+let headerLoaded = false;
+pageHeaderImg.onload = () => { headerLoaded = true; tryDrawHeader(); };
+
+const pageSketchEl = document.getElementById('pageSketchPreview');
+const pageSketchImg = new Image();
+pageSketchImg.src = pageSketchEl.src;
+let sketchLoaded = false;
+pageSketchImg.onload = () => { sketchLoaded = true; tryDrawHeader(); };
+
+/* helper: draw image into destination box using object-fit: cover via source-cropping */
+function drawImageCoverCropped(img, dx, dy, dw, dh) {
+  if (!img || !img.naturalWidth) return;
+
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const imgRatio = iw / ih;
+  const boxRatio = dw / dh;
+
+  let sx = 0, sy = 0, sW = iw, sH = ih;
+
+  if (imgRatio > boxRatio) {
+    // image is wider than box -> crop left/right
+    sH = ih;
+    sW = Math.round(ih * boxRatio);
+    sx = Math.round((iw - sW) / 2);
+    sy = 0;
+  } else {
+    // image is taller than box -> crop top/bottom
+    sW = iw;
+    sH = Math.round(iw / boxRatio);
+    sx = 0;
+    sy = Math.round((ih - sH) / 2);
+  }
+
+  // draw the cropped source into the destination rectangle
+  ctx.drawImage(img, sx, sy, sW, sH, dx, dy, dw, dh);
+}
+
+/* try drawing header only once images are ready (or draw what's ready) */
+function tryDrawHeader() {
+  drawHeader();
+}
+
+/* draw header band on canvas using cropped cover draw */
+function drawHeader(cb){
+  const w = VIS_W;
+  const bandH = 140; // match your page thumbnails
+  ctx.fillStyle = '#fff8ef';
+  ctx.fillRect(0, 0, w, bandH);
+
+  const targetW = 140, targetH = 140;
+  const leftX = 20, leftY = 6;
+  const rightX = w - targetW - 20, rightY = 6;
+
+  // left header (crop+cover if loaded)
+  if (pageHeaderImg.complete && pageHeaderImg.naturalWidth) {
+    drawImageCoverCropped(pageHeaderImg, leftX, leftY, targetW, targetH);
+  } else {
+    // fallback text placeholder
+    ctx.fillStyle = '#2b2b2b';
+    ctx.font = '28px Indie Flower';
+    ctx.fillText('heather', leftX + 10, leftY + 60);
+  }
+
+  // right sketch (crop+cover if loaded)
+  if (pageSketchImg.complete && pageSketchImg.naturalWidth) {
+    drawImageCoverCropped(pageSketchImg, rightX, rightY, targetW, targetH);
+  }
+
+  if (cb) cb();
+}
+
+/* thumbnail selection -> chosen sweater image uses the thumbnail src so it's predictable */
+const grid = document.getElementById('sweaterGrid');
+let selectedSweaterImage = null;
+grid.addEventListener('click', (e)=>{
+  const item = e.target.closest('.sweater-thumb');
+  if(!item) return;
+  grid.querySelectorAll('.sweater-thumb').forEach(el => el.classList.remove('selected'));
+  item.classList.add('selected');
+
+  const imgEl = item.querySelector('img');
+  if (imgEl){
+    selectedSweaterImage = new Image();
+    selectedSweaterImage.src = imgEl.src;
+  } else selectedSweaterImage = null;
+});
+
+/* elements */
+const genBtn = document.getElementById('genBtn');
+const dlBtn = document.getElementById('dlBtn');
+const fromInput = document.getElementById('fromName');
+const toInput = document.getElementById('toName');
+
+/* audio header pill */
+const audio = document.getElementById('bgm');
+const headerPlay = document.getElementById('headerPlay');
+const headerLabel = document.getElementById('headerLabel');
+const headerDot = document.getElementById('headerDot');
+let playing = false;
+
+headerPlay.addEventListener('click', (ev)=>{
+  ev.stopPropagation();
+  if(!playing){
+    audio.muted = false;
+    audio.currentTime = 0;
+    audio.play().catch(()=>{});
+    playing = true;
+    headerLabel.textContent = 'Pause';
+    headerDot.style.background = '#2ee6a9';
+  } else {
+    audio.pause();
+    playing = false;
+    headerLabel.textContent = 'Play';
+    headerDot.style.background = '#ff5a7a';
+  }
+});
+
+/* rounded rect helper */
+function roundedRectPath(ctx,x,y,w,h,r){
+  const rad = r || 8;
+  ctx.beginPath();
+  ctx.moveTo(x+rad,y);
+  ctx.arcTo(x+w,y,x+w,y+h,rad);
+  ctx.arcTo(x+w,y+h,x,y+h,rad);
+  ctx.arcTo(x,y+h,x,y,rad);
+  ctx.arcTo(x,y,x+w,y,rad);
+  ctx.closePath();
+}
+
+/* render postcard body */
+let cardMade = false;
+function renderCard(){
+  ctx.clearRect(0,0,VIS_W,VIS_H);
+  ctx.fillStyle = '#fffdf7';
+  ctx.fillRect(0,0,VIS_W,VIS_H);
+
+  drawHeader(()=> {
+    const margin = 18;
+    const bodyY = 160; // leave more vertical space since header now 140
+    const bodyH = VIS_H - bodyY - 20;
+    // body panel
+    roundedRectPath(ctx, margin, bodyY, VIS_W - margin*2, bodyH, 12);
+    ctx.fillStyle = '#fffdf7'; ctx.fill();
+
+    // left sketch inside card (we'll re-use the sketch image here as preview)
+    const sketchX = margin + 18, sketchY = bodyY + 20, sketchW = 160, sketchH = 120;
+    roundedRectPath(ctx, sketchX - 6, sketchY - 6, sketchW + 12, sketchH + 12, 10);
+    ctx.fillStyle = '#f7f7f7'; ctx.fill();
+
+    if (pageSketchImg.complete && pageSketchImg.naturalWidth) {
+      const iw = pageSketchImg.width, ih = pageSketchImg.height;
+      const scale = Math.max(sketchW / iw, sketchH / ih); // cover
+      const drawW = iw * scale, drawH = ih * scale;
+      const drawX = sketchX + (sketchW - drawW) / 2;
+      const drawY = sketchY + (sketchH - drawH) / 2;
+      ctx.save();
+      roundedRectPath(ctx, sketchX, sketchY, sketchW, sketchH, 8);
+      ctx.clip();
+      ctx.drawImage(pageSketchImg, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    }
+
+    // texts (to right of sketch)
+    const textX = sketchX + sketchW + 18;
+    ctx.fillStyle = '#2e2e2e';
+    ctx.font = '18px "Times New Roman", serif';
+    const from = fromInput.value || 'Nisha';
+    const to = toInput.value || 'My Special ones';
+    ctx.fillText('From: ' + from, textX, bodyY + 44);
+    ctx.fillText('To: ' + to, textX, bodyY + 80);
+
+    // right sweater frame where selected thumbnail will be drawn
+    const frameW = 140, frameH = 110;
+    const frameX = VIS_W - margin - frameW, frameY = bodyY + 24;
+    roundedRectPath(ctx, frameX - 6, frameY - 6, frameW + 12, frameH + 12, 10);
+    ctx.fillStyle = '#f7f7f7'; ctx.fill();
+
+    if (selectedSweaterImage && selectedSweaterImage.complete && selectedSweaterImage.naturalWidth) {
+      // object-fit: cover with rounded clipping
+      const iw = selectedSweaterImage.width, ih = selectedSweaterImage.height;
+      const scale = Math.max(frameW / iw, frameH / ih);
+      const drawW = iw * scale, drawH = ih * scale;
+      const drawX = frameX + (frameW - drawW) / 2;
+      const drawY = frameY + (frameH - drawH) / 2;
+      ctx.save();
+      roundedRectPath(ctx, frameX, frameY, frameW, frameH, 8);
+      ctx.clip();
+      ctx.drawImage(selectedSweaterImage, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    } else {
+      roundedRectPath(ctx, frameX, frameY, frameW, frameH, 8);
+      ctx.fillStyle = '#c8a87d'; ctx.fill();
+    }
+
+    // footer small
+    // first line (bigger)
+    ctx.font = '20px "Times New Roman", serif';
+    ctx.fillStyle = '#666';
+    ctx.fillText('Here\'s a Virtual Sweater for You!', margin + 185, VIS_H - 250);
+
+    // second line (keep small)
+    ctx.font = '12px "Times New Roman", serif';
+    ctx.fillText('Heather - 3rd December (Nisha edition, 2025)', margin + 6, VIS_H - 16);
+
+    cardMade = true;
+  });
+}
+
+/* download */
+function downloadPNG(){
+  if (!cardMade){ alert('generate the postcard first 😭'); return; }
+  const link = document.createElement('a');
+  link.href = canvas.toDataURL('image/png');
+  link.download = 'nisha-heather-postcard.png';
+  link.click();
+}
+
+/* wire interactions */
+document.getElementById('genBtn').addEventListener('click', ()=> {
+  if (selectedSweaterImage && !selectedSweaterImage.complete){
+    selectedSweaterImage.onload = ()=> renderCard();
+    selectedSweaterImage.onerror = ()=> renderCard();
+  } else renderCard();
+});
+document.getElementById('dlBtn').addEventListener('click', downloadPNG);
+
+/* thumbnail selection */
+document.getElementById('sweaterGrid').addEventListener('click', (e)=>{
+  const item = e.target.closest('.sweater-thumb');
+  if(!item) return;
+  document.querySelectorAll('.sweater-thumb').forEach(el=>el.classList.remove('selected'));
+  item.classList.add('selected');
+  const imgEl = item.querySelector('img');
+  if (imgEl){
+    selectedSweaterImage = new Image();
+    selectedSweaterImage.src = imgEl.src;
+  } else selectedSweaterImage = null;
+});
+
+/* unmute audio on first interaction somewhere (good fallback) */
+document.body.addEventListener('click', ()=> {
+  try { audio.muted = false; } catch(e){}
+}, { once:true });
+
+/* initial draw (header band only so page looks ready) */
+drawHeader();
+
+</script>
+</body>
+</html>
